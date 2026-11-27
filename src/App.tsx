@@ -28,9 +28,13 @@ const variation = import.meta.env.VITE_CHECKOUT_VARIATION === 'regression' ? 're
 const commitSha = import.meta.env.VITE_COMMIT_SHA || 'local-worktree'
 const n8nWebhook = import.meta.env.VITE_N8N_WEBHOOK_URL || ''
 const vwoAccountId = import.meta.env.VITE_VWO_ACCOUNT_ID || ''
+const buildTimestamp = import.meta.env.VITE_BUILD_TIMESTAMP || 'unknown'
 
 function sendRcaEvent(event: string, payload: Record<string, unknown> = {}) {
-  const body = buildRcaEvent(event, variation, commitSha, import.meta.env.MODE, payload)
+  const body = buildRcaEvent(event, variation, commitSha, import.meta.env.MODE, {
+    buildTimestamp,
+    ...payload,
+  })
 
   const w = window as Window & { _vwo_push?: (event: string, payload: unknown) => void }
   w._vwo_push?.('demo.' + event, body)
