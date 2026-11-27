@@ -98,6 +98,12 @@ function App() {
       return
     }
 
+    sendRcaEvent('checkout_submit_attempt', {
+      step: checkoutStep,
+      variation,
+      itemCount,
+    })
+
     sendRcaEvent('order_completed', { orderValue: subtotal + shipping, itemCount })
     setView('success')
     setCart([])
