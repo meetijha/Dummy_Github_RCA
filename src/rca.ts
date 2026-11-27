@@ -29,13 +29,3 @@ export function buildRcaEvent(
 export function subtotalFor(items: Array<{ price: number; quantity: number }>) {
   return items.reduce((sum, item) => sum + item.price * item.quantity, 0)
 }
-
-export function initVwo(accountId: string) {
-  if (!accountId || document.getElementById('vwo-smartcode')) return
-  const script = document.createElement('script')
-  script.id = 'vwo-smartcode'
-  script.type = 'text/javascript'
-  script.async = true
-  script.src = `https://dev.visualwebsiteoptimizer.com/j.php?a=${encodeURIComponent(accountId)}&u=${encodeURIComponent(location.href)}&f=-1&vn=1`
-  document.head.appendChild(script)
-}

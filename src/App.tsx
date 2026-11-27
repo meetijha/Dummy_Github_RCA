@@ -1,7 +1,7 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
 import type { FormEvent } from 'react'
 import './App.css'
-import { buildRcaEvent, initVwo, subtotalFor } from './rca'
+import { buildRcaEvent, subtotalFor } from './rca'
 
 type Product = {
   id: number
@@ -27,7 +27,6 @@ const products: Product[] = [
 const variation = import.meta.env.VITE_CHECKOUT_VARIATION === 'regression' ? 'regression' : 'control'
 const commitSha = import.meta.env.VITE_COMMIT_SHA || 'local-worktree'
 const n8nWebhook = import.meta.env.VITE_N8N_WEBHOOK_URL || ''
-const vwoAccountId = import.meta.env.VITE_VWO_ACCOUNT_ID || ''
 const buildTimestamp = import.meta.env.VITE_BUILD_TIMESTAMP || 'unknown'
 
 function sendRcaEvent(event: string, payload: Record<string, unknown> = {}) {
@@ -35,9 +34,6 @@ function sendRcaEvent(event: string, payload: Record<string, unknown> = {}) {
     buildTimestamp,
     ...payload,
   })
-
-  const w = window as Window & { _vwo_push?: (event: string, payload: unknown) => void }
-  w._vwo_push?.('demo.' + event, body)
 
   if (n8nWebhook) {
     void fetch(n8nWebhook, {
@@ -116,14 +112,10 @@ function App() {
     setSyntheticBusy(false)
   }
 
-  useEffect(() => {
-    initVwo(vwoAccountId)
-  }, [])
-
   return (
     <div className="app-shell">
       <div className="demo-ribbon">
-        <span><i /> VWO RCA demo</span>
+        <span><i /> RCA demo</span>
         <span>Variation: <strong>{variation}</strong></span>
         <button onClick={generateSyntheticTraffic} disabled={syntheticBusy}>
           {syntheticBusy ? 'Sending traffic…' : 'Send synthetic traffic'}
