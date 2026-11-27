@@ -54,7 +54,6 @@ function App() {
   const [category, setCategory] = useState<'All' | Product['category']>('All')
   const [view, setView] = useState<'shop' | 'cart' | 'checkout' | 'success'>('shop')
   const [selected, setSelected] = useState<Product | null>(null)
-  const [checkoutStep, setCheckoutStep] = useState(0)
   const [syntheticBusy, setSyntheticBusy] = useState(false)
   const [submitting, setSubmitting] = useState(false)
 
@@ -94,24 +93,11 @@ function App() {
     if (!form.reportValidity()) return
 
     sendRcaEvent('checkout_submit_attempt', {
-      step: checkoutStep,
       variation,
       itemCount,
     })
 
-    if (variation === 'regression' && checkoutStep === 0) {
-      setCheckoutStep(1)
-      sendRcaEvent('checkout_validation_error', { reason: 'Second action required', deliberatelyIntroduced: true })
-      return
-    }
-
     setSubmitting(true)
-
-    if (variation === 'regression') {
-      sendRcaEvent('checkout_submit_delayed', { delayMs: 800, deliberatelyIntroduced: true })
-      await new Promise((resolve) => window.setTimeout(resolve, 800))
-    }
-
     sendRcaEvent('order_completed', { orderValue: subtotal + shipping, itemCount })
     setSubmitting(false)
     setView('success')
@@ -250,15 +236,14 @@ function App() {
             <section>
               <p className="eyebrow">Secure simulated checkout</p>
               <h1>Delivery details</h1>
-              {variation === 'regression' && <div className="demo-warning">Demo regression active: this checkout intentionally requires an extra confirmation before placing the order.</div>}
+              {variation === 'regression' && <div className="demo-warning">Demo mode: checkout regression has been remediated in this release.</div>}
               <form onSubmit={submitCheckout}>
                 <label>Full name<input name="name" required placeholder="Alex Morgan" /></label>
                 <label>Email address<input name="email" type="email" required placeholder="alex@example.com" /></label>
                 <label>Street address<input name="address" required placeholder="24 Garden Street" /></label>
                 <div className="form-row"><label>City<input name="city" required placeholder="London" /></label><label>Postal code<input name="postal" required placeholder="N1 2AB" /></label></div>
-                {checkoutStep === 1 && <div className="validation-message">Please confirm the delivery details below, then place the order again.</div>}
-                <label className="checkbox"><input type="checkbox" required={checkoutStep === 1} /> <span>I confirm these are demo delivery details.</span></label>
-                <button className="primary checkout-submit" type="submit" disabled={submitting}>{submitting ? 'Submitting demo order…' : checkoutStep === 1 ? 'Place demo order' : 'Review and place order'}</button>
+                <label className="checkbox"><input type="checkbox" /> <span>I confirm these are demo delivery details.</span></label>
+                <button className="primary checkout-submit" type="submit" disabled={submitting}>{submitting ? 'Submitting demo order…' : 'Review and place order'}</button>
                 <p className="payment-note">No payment or card information is collected.</p>
               </form>
             </section>
